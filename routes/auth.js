@@ -124,7 +124,7 @@ router.post("/login", async (req, res) => {
       expiresIn: "24h",
     });
 
-    // 5. Return the user data and token
+    // 5.return the user data and token
     const { password: _, ...userWithoutPassword } = user;
 
     res.json({
@@ -134,7 +134,7 @@ router.post("/login", async (req, res) => {
         user: userWithoutPassword,
         token,
       },
-    });
+    }); R
   } catch (error) {
     console.error("Login error:", error);
     res.status(500).json({
