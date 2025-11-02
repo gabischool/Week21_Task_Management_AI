@@ -17,6 +17,8 @@ app.use(bodyParser.json()); // Parse JSON request bodies
 app.use(bodyParser.urlencoded({ extended: true })); // Parse URL-encoded bodies
 
 // Mount API routes
+// IMPORTANT: Mount more specific routes (auth) before less specific ones (tasks)
+// This ensures /api/auth/* routes are not intercepted by /api/* middleware
 app.use("/api/auth", authRoutes);
 app.use("/api", taskRoutes);
 

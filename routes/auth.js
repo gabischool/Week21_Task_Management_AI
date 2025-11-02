@@ -7,9 +7,14 @@ import { authenticateToken } from "../middleware/auth.js";
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 
-// POST /api/auth/register - Register a new user
+// POST /api/auth/register - Register a new user (PUBLIC ROUTE - NO AUTH REQUIRED)
 router.post("/register", async (req, res) => {
   try {
+    // Log for debugging - ignore any Authorization headers sent by clients
+    if (req.headers.authorization) {
+      console.log("⚠️  Registration request received with Authorization header - ignoring it (public route)");
+    }
+    
     // 1. Validate the input
     const { name, email, password } = req.body;
 
