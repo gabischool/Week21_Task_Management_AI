@@ -35,8 +35,11 @@ export async function getTaskById(id, userId) {
 export async function createTask(taskData, userId) {
   try {
     // Convert status from kebab-case to snake_case for Prisma enum
-    const status =
-      taskData.status === "in-progress" ? "in_progress" : taskData.status;
+    // Default to "pending" if status is not provided
+    let status = taskData.status || "pending";
+    if (status === "in-progress") {
+      status = "in_progress";
+    }
 
     const task = await prisma.task.create({
       data: {

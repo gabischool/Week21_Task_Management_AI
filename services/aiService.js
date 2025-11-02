@@ -71,45 +71,85 @@ export function extractTaskFromAIResponse(responseContent) {
  * @returns {Object} Parsed and validated task data
  */
 export async function generateTaskWithAI(prompt) {
-  // TODO: STUDENT TASK - Complete this function to generate tasks using AI
-  //
-  // Instructions:
-  // 1. Check if the OpenAI API key is configured in environment variables
-  //    - Use process.env.OPENAI_API_KEY
-  //    - Throw an error if not configured
-  //
-  // 2. Create a system prompt that tells the AI what to do:
-  //    - Explain that it's a task management assistant
-  //    - Ask it to create a task with subtasks based on the user's description
-  //    - Specify the JSON format it should respond with
-  //    - Include guidelines for creating good tasks and subtasks
-  //
-  // 3. Create a user prompt that includes the user's task description
-  //    - Use the 'prompt' parameter passed to this function
-  //
-  // 4. Call the OpenAI API using the openai client:
-  //    - Use model: "gpt-3.5-turbo"
-  //    - Include both system and user messages
-  //    - Set temperature to 0.7 for balanced creativity
-  //    - Set max_tokens to 1000
-  //
-  // 5. Extract the response content from the API call
-  //    - Access completion.choices[0]?.message?.content
-  //    - Check if response exists, throw error if not
-  //
-  // 6. Use the extractTaskFromAIResponse function to parse and validate the response
-  //    - This function is already implemented for you
-  //    - Pass the responseContent to it
-  //
-  // 7. Return the parsed task data
-  //
-  // 8. Handle errors appropriately
-  //    - Wrap everything in a try-catch block
-  //    - Throw meaningful error messages
-  //
+  try {
+    // 1. Check if the OpenAI API key is configured in environment variables
+    if (!process.env.OPENAI_API_KEY) {
+      throw new Error(
+        "OpenAI API key is not configured. Please set OPENAI_API_KEY in your .env file"
+      );
+    }
 
+    // 2. Create a system prompt that tells the AI what to do
+    const systemPrompt = `You are a helpful task management assistant. Your job is to create well-structured tasks with subtasks based on user descriptions.
 
-  throw new Error(
-    "TODO: Complete the generateTaskWithAI function - see instructions above"
-  );
+When given a task description, you should:
+- Create a clear and concise task title
+- Write a detailed description of the task
+- Break down the task into logical subtasks (3-5 subtasks is ideal)
+- Assign a priority level (low, medium, or high)
+- Set the status as "pending"
+
+Respond ONLY with a valid JSON object in this exact format:
+{
+  "title": "Task title here",
+  "description": "Detailed description of the task",
+  "priority": "medium",
+  "status": "pending",
+  "subtasks": [
+    {
+      "title": "Subtask 1 title",
+      "description": "Subtask 1 description",
+      "completed": false
+    },
+    {
+      "title": "Subtask 2 title",
+      "description": "Subtask 2 description",
+      "completed": false
+    }
+  ]
+}
+
+Make sure the subtasks are actionable, specific, and help break down the main task into manageable steps.`;
+
+    // 3. Create a user prompt that includes the user's task description
+    const userPrompt = `Create a task based on this description: ${prompt}`;
+
+    // 4. Call the OpenAI API using the openai client
+    const completion = await openai.chat.completions.create({
+      model: "gpt-3.5-turbo",
+      messages: [
+        {
+          role: "system",
+          content: systemPrompt,
+        },
+        {
+          role: "user",
+          content: userPrompt,
+        },
+      ],
+      temperature: 0.7,
+      max_tokens: 1000,
+    });
+
+    // 5. Extract the response content from the API call
+    const responseContent = completion.choices[0]?.message?.content;
+
+    if (!responseContent) {
+      throw new Error("No response content received from OpenAI API");
+    }
+
+    // 6. Use the extractTaskFromAIResponse function to parse and validate the response
+    const taskData = extractTaskFromAIResponse(responseContent);
+
+    // 7. Return the parsed task data
+    return taskData;
+  } catch (error) {
+    // 8. Handle errors appropriately
+    if (error.message.includes("OpenAI API") || error.message.includes("AI response")) {
+      throw error;
+    }
+    throw new Error(
+      `Failed to generate task with AI: ${error.message}`
+    );
+  }
 }
